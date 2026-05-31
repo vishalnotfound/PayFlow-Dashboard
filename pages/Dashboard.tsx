@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { mockBackend } from '../services/mockBackend';
 import { Button } from '../components/ui/Button';
-import { PlusCircle, ArrowRight, RefreshCw, TrendingUp, Sparkles } from 'lucide-react';
+import { ArrowRight, RefreshCw, TrendingUp, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const getGreeting = (): string => {
@@ -16,7 +16,6 @@ const Dashboard: React.FC = () => {
   const { user, token } = useAuth();
   const [balance, setBalance] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [addingMoney, setAddingMoney] = useState(false);
 
   const fetchBalance = async () => {
     if (!token) return;
@@ -35,20 +34,6 @@ const Dashboard: React.FC = () => {
     fetchBalance();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
-
-  const handleAddMoney = async () => {
-    if (!token) return;
-    setAddingMoney(true);
-    try {
-      await mockBackend.addMoney(token, 500);
-      await fetchBalance();
-      alert('Successfully added ₹500 to wallet!');
-    } catch (error) {
-      alert('Failed to add money');
-    } finally {
-      setAddingMoney(false);
-    }
-  };
 
   return (
     <div>
@@ -76,16 +61,6 @@ const Dashboard: React.FC = () => {
                 ₹{balance !== null ? balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '---'}
               </span>
               <span className="balance-currency">INR</span>
-            </div>
-            <div className="mt-8">
-              <Button
-                onClick={handleAddMoney}
-                isLoading={addingMoney}
-                variant="secondary"
-              >
-                <PlusCircle style={{ width: 16, height: 16 }} />
-                Add Money (₹500)
-              </Button>
             </div>
           </div>
           <div className="card-footer">
