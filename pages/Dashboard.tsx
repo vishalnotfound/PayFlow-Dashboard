@@ -2,8 +2,15 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { mockBackend } from '../services/mockBackend';
 import { Button } from '../components/ui/Button';
-import { PlusCircle, ArrowRight, RefreshCw } from 'lucide-react';
+import { PlusCircle, ArrowRight, RefreshCw, TrendingUp, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+
+const getGreeting = (): string => {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+};
 
 const Dashboard: React.FC = () => {
   const { user, token } = useAuth();
@@ -13,6 +20,7 @@ const Dashboard: React.FC = () => {
 
   const fetchBalance = async () => {
     if (!token) return;
+    setLoading(true);
     try {
       const bal = await mockBackend.getBalance(token);
       setBalance(bal);
@@ -32,10 +40,9 @@ const Dashboard: React.FC = () => {
     if (!token) return;
     setAddingMoney(true);
     try {
-      // Simulate adding $500
       await mockBackend.addMoney(token, 500);
       await fetchBalance();
-      alert('Successfully added $500 to wallet!');
+      alert('Successfully added ₹500 to wallet!');
     } catch (error) {
       alert('Failed to add money');
     } finally {
@@ -44,66 +51,90 @@ const Dashboard: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 px-4 sm:px-0">
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div>
+      {/* Page Header with Greeting */}
+      <div className="page-header animate-fade-in-up">
+        <h1 className="page-title">{getGreeting()}, {user?.username}</h1>
+        <p className="page-subtitle">Here's what's happening with your wallet today.</p>
+      </div>
+
+      {/* Cards Grid */}
+      <div className="grid-2">
         {/* Balance Card */}
-        <div className="bg-white overflow-hidden shadow-lg rounded-xl border border-slate-100">
-          <div className="p-6">
-            <div className="flex items-center justify-between">
-              <h2 className="text-sm font-medium text-slate-500 uppercase tracking-wider">Total Balance</h2>
-              <RefreshCw 
-                className={`w-5 h-5 text-slate-400 cursor-pointer hover:text-blue-500 transition-colors ${loading ? 'animate-spin' : ''}`} 
+        <div className="card animate-fade-in-up delay-2">
+          <div className="card-body">
+            <div className="flex-between mb-2">
+              <span className="stat-label">Total Balance</span>
+              <RefreshCw
+                style={{ width: 18, height: 18 }}
+                className={`refresh-icon ${loading ? 'spinning' : ''}`}
                 onClick={fetchBalance}
               />
             </div>
-            <div className="mt-4 flex items-baseline">
-              <span className="text-4xl font-extrabold text-slate-900">
-                ${balance !== null ? balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '---'}
+            <div className="mt-6 mb-2">
+              <span className="balance-amount">
+                ₹{balance !== null ? balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '---'}
               </span>
-              <span className="ml-1 text-xl font-semibold text-slate-500">USD</span>
+              <span className="balance-currency">INR</span>
             </div>
-            <div className="mt-6">
-               <Button 
-                onClick={handleAddMoney} 
+            <div className="mt-8">
+              <Button
+                onClick={handleAddMoney}
                 isLoading={addingMoney}
                 variant="secondary"
-                className="w-full sm:w-auto"
-               >
-                 <PlusCircle className="w-4 h-4 mr-2" />
-                 Add Money ($500)
-               </Button>
+              >
+                <PlusCircle style={{ width: 16, height: 16 }} />
+                Add Money (₹500)
+              </Button>
             </div>
           </div>
-          <div className="bg-slate-50 px-6 py-3 border-t border-slate-100">
-            <p className="text-xs text-slate-500">Wallet ID: {user?.id.split('-')[0]}...</p>
+          <div className="card-footer">
+            <span className="wallet-id">Wallet ID: {user?.id.split('-')[0]}...</span>
           </div>
         </div>
 
-        {/* Quick Actions / Promo */}
-        <div className="bg-gradient-to-br from-blue-600 to-indigo-700 overflow-hidden shadow-lg rounded-xl text-white">
-          <div className="p-6 h-full flex flex-col justify-between">
+        {/* Quick Transfer Card */}
+        <div className="card card-gradient animate-fade-in-up delay-3">
+          <div className="card-body" style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%', minHeight: 220 }}>
             <div>
-              <h3 className="text-lg font-bold">Quick Transfer</h3>
-              <p className="mt-2 text-blue-100 text-sm">Send money instantly to anyone in the PayFlow network with zero fees.</p>
+              <div className="flex-gap-2 mb-4">
+                <Sparkles style={{ width: 20, height: 20, color: 'var(--accent-violet)' }} />
+                <span style={{ fontSize: 'var(--text-lg)', fontWeight: 700, color: 'var(--text-primary)' }}>
+                  Quick Transfer
+                </span>
+              </div>
+              <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', lineHeight: 'var(--leading-relaxed)' }}>
+                Send money instantly to anyone in the PayFlow network with zero fees. Fast, secure, and simple.
+              </p>
             </div>
             <div className="mt-6">
               <Link to="/transfer">
-                <Button variant="outline" className="w-full sm:w-auto border-transparent bg-white/10 text-white hover:bg-white/20">
-                  Send Money Now <ArrowRight className="w-4 h-4 ml-2" />
+                <Button variant="primary">
+                  Send Money
+                  <ArrowRight style={{ width: 16, height: 16 }} />
                 </Button>
               </Link>
             </div>
           </div>
         </div>
       </div>
-      
-      {/* Recent Activity Hint */}
-      <div className="bg-white shadow rounded-lg p-6">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-medium text-slate-900">Recent Activity</h3>
-          <Link to="/history" className="text-sm text-blue-600 hover:text-blue-500">View all</Link>
+
+      {/* Recent Activity */}
+      <div className="card mt-6 animate-fade-in-up delay-4">
+        <div className="card-body">
+          <div className="flex-between">
+            <div className="flex-gap-3">
+              <TrendingUp style={{ width: 20, height: 20, color: 'var(--accent-blue)' }} />
+              <span style={{ fontSize: 'var(--text-lg)', fontWeight: 600, color: 'var(--text-primary)' }}>
+                Recent Activity
+              </span>
+            </div>
+            <Link to="/history" className="link">View all</Link>
+          </div>
+          <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginTop: 'var(--space-4)' }}>
+            Check your transaction history for detailed records of all your transfers.
+          </p>
         </div>
-        <p className="text-slate-500 text-sm">Check your transaction history for detailed records.</p>
       </div>
     </div>
   );

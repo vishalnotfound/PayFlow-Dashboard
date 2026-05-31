@@ -35,18 +35,30 @@ interface DbTransaction {
 // SIMULATE DELAY
 const delay = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
+// Safe random UUID generator for both secure and insecure contexts (e.g. HTTP, IP address)
+const generateUUID = (): string => {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === 'x' ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
+};
+
 export const mockBackend = {
-  
+
   async register(username: string, email: string, password: string): Promise<AuthResponse> {
     await delay(800);
     const users = getStorage<DbUser[]>(DB_USERS_KEY, []);
-    
+
     if (users.find(u => u.username === username || u.email === email)) {
       throw new Error("Username or email already registered");
     }
 
     const newUser: DbUser = {
-      id: crypto.randomUUID(),
+      id: generateUUID(),
       username,
       email,
       balance: 1000.00, // Sign up bonus
@@ -59,7 +71,7 @@ export const mockBackend = {
     // Initial Deposit Transaction
     const transactions = getStorage<DbTransaction[]>(DB_TRANSACTIONS_KEY, []);
     transactions.push({
-      id: crypto.randomUUID(),
+      id: generateUUID(),
       sender_id: 'SYSTEM',
       receiver_id: newUser.id,
       amount: 1000.00,
@@ -95,7 +107,7 @@ export const mockBackend = {
     const userId = token.replace('jwt-mock-', '');
     const users = getStorage<DbUser[]>(DB_USERS_KEY, []);
     const user = users.find(u => u.id === userId);
-    
+
     if (!user) throw new Error("Unauthorized");
     return user.balance;
   },
@@ -104,7 +116,7 @@ export const mockBackend = {
     await delay(1000);
     const senderId = token.replace('jwt-mock-', '');
     const users = getStorage<DbUser[]>(DB_USERS_KEY, []);
-    
+
     const senderIndex = users.findIndex(u => u.id === senderId);
     const receiverIndex = users.findIndex(u => u.username === recipientUsername);
 
@@ -122,7 +134,7 @@ export const mockBackend = {
 
     const transactions = getStorage<DbTransaction[]>(DB_TRANSACTIONS_KEY, []);
     const newTx: DbTransaction = {
-      id: crypto.randomUUID(),
+      id: generateUUID(),
       sender_id: senderId,
       receiver_id: users[receiverIndex].id,
       amount,
@@ -180,13 +192,13 @@ export const mockBackend = {
     const userIndex = users.findIndex(u => u.id === userId);
 
     if (userIndex === -1) throw new Error("Unauthorized");
-    
+
     users[userIndex].balance += amount;
     setStorage(DB_USERS_KEY, users);
 
     const transactions = getStorage<DbTransaction[]>(DB_TRANSACTIONS_KEY, []);
     transactions.push({
-      id: crypto.randomUUID(),
+      id: generateUUID(),
       sender_id: 'SYSTEM',
       receiver_id: userId,
       amount,

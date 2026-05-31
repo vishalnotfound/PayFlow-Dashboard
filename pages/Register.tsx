@@ -4,7 +4,7 @@ import { mockBackend } from '../services/mockBackend';
 import { useAuth } from '../context/AuthContext';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { Wallet } from 'lucide-react';
+import { Wallet, AlertCircle, Gift } from 'lucide-react';
 
 const Register: React.FC = () => {
   const [username, setUsername] = useState('');
@@ -31,31 +31,44 @@ const Register: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="flex justify-center">
-          <Wallet className="h-12 w-12 text-blue-600" />
-        </div>
-        <h2 className="mt-6 text-center text-3xl font-extrabold text-slate-900">
-          Create your account
-        </h2>
-        <p className="mt-2 text-center text-sm text-slate-600">
-          And get a $1,000 sign-up bonus!
-        </p>
+    <div className="auth-page">
+      {/* Animated mesh background */}
+      <div className="auth-mesh">
+        <div className="auth-mesh-orb auth-mesh-orb-1" />
+        <div className="auth-mesh-orb auth-mesh-orb-2" />
+        <div className="auth-mesh-orb auth-mesh-orb-3" />
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
-          <form className="space-y-6" onSubmit={handleSubmit}>
+      <div className="auth-container">
+        {/* Header */}
+        <div className="auth-header animate-fade-in-up">
+          <div className="auth-logo">
+            <Wallet />
+          </div>
+          <h1 className="auth-title">Create your account</h1>
+          <p className="auth-subtitle">Join PayFlow and start sending money instantly</p>
+          <div className="mt-4 flex-center">
+            <span className="auth-bonus-badge">
+              <Gift style={{ width: 14, height: 14 }} />
+              ₹1,000 sign-up bonus
+            </span>
+          </div>
+        </div>
+
+        {/* Form Card */}
+        <div className="auth-card animate-fade-in-up delay-2">
+          <form onSubmit={handleSubmit}>
             {error && (
-              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded relative text-sm">
-                {error}
+              <div className="alert alert-error mb-6">
+                <AlertCircle />
+                <span>{error}</span>
               </div>
             )}
-            
+
             <Input
               label="Username"
               type="text"
+              placeholder="Choose a username"
               required
               value={username}
               onChange={(e) => setUsername(e.target.value)}
@@ -64,6 +77,7 @@ const Register: React.FC = () => {
             <Input
               label="Email"
               type="email"
+              placeholder="you@example.com"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -72,36 +86,28 @@ const Register: React.FC = () => {
             <Input
               label="Password"
               type="password"
+              placeholder="Create a strong password"
               required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
 
-            <Button type="submit" className="w-full" isLoading={loading}>
-              Register
-            </Button>
+            <div className="mt-2">
+              <Button type="submit" fullWidth isLoading={loading}>
+                Create Account
+              </Button>
+            </div>
           </form>
 
-          <div className="mt-6">
-            <div className="relative">
-              <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-gray-300" />
-              </div>
-              <div className="relative flex justify-center text-sm">
-                <span className="px-2 bg-white text-gray-500">
-                  Already have an account?
-                </span>
-              </div>
-            </div>
-
-            <div className="mt-6">
-              <Link to="/login">
-                <Button variant="outline" className="w-full">
-                  Sign In
-                </Button>
-              </Link>
-            </div>
+          <div className="auth-divider">
+            <span className="auth-divider-text">Already have an account?</span>
           </div>
+
+          <Link to="/login">
+            <Button variant="outline" fullWidth>
+              Sign In
+            </Button>
+          </Link>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { mockBackend } from '../services/mockBackend';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
-import { Send, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Send, AlertCircle, CheckCircle2, ArrowLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
 const Transfer: React.FC = () => {
@@ -18,7 +18,7 @@ const Transfer: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!token) return;
-    
+
     setError(null);
     setLoading(true);
 
@@ -30,7 +30,7 @@ const Transfer: React.FC = () => {
       setSuccess(true);
       setTimeout(() => {
         navigate('/history');
-      }, 2000);
+      }, 2500);
     } catch (err: any) {
       setError(err.message || 'Transfer failed');
       setSuccess(false);
@@ -41,37 +41,47 @@ const Transfer: React.FC = () => {
 
   if (success) {
     return (
-      <div className="max-w-md mx-auto mt-10 p-6 bg-white rounded-lg shadow-lg text-center">
-        <div className="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-green-100 mb-4">
-          <CheckCircle2 className="h-6 w-6 text-green-600" />
+      <div className="animate-scale-in" style={{ maxWidth: 480, margin: '0 auto', paddingTop: 'var(--space-16)' }}>
+        <div className="card">
+          <div className="card-body transfer-success">
+            <div className="success-icon-container">
+              <CheckCircle2 />
+            </div>
+            <h2 style={{ fontSize: 'var(--text-2xl)', fontWeight: 700, color: 'var(--text-primary)', marginBottom: 'var(--space-3)' }}>
+              Transfer Successful!
+            </h2>
+            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-secondary)', marginBottom: 'var(--space-8)' }}>
+              You sent <strong style={{ color: 'var(--text-primary)' }}>₹{parseFloat(amount).toFixed(2)}</strong> to <strong style={{ color: 'var(--text-primary)' }}>{recipient}</strong>
+            </p>
+            <Button onClick={() => navigate('/')} variant="secondary">
+              <ArrowLeft style={{ width: 16, height: 16 }} />
+              Back to Dashboard
+            </Button>
+          </div>
         </div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2">Transfer Successful!</h2>
-        <p className="text-slate-500 mb-6">You successfully sent ${parseFloat(amount).toFixed(2)} to {recipient}.</p>
-        <Button onClick={() => navigate('/')} variant="primary">Back to Dashboard</Button>
       </div>
     );
   }
 
   return (
-    <div className="max-w-xl mx-auto px-4 sm:px-0">
-      <div className="bg-white shadow-lg rounded-lg overflow-hidden">
-        <div className="px-6 py-4 bg-slate-50 border-b border-slate-200">
-          <h2 className="text-xl font-bold text-slate-800 flex items-center">
-            <Send className="w-5 h-5 mr-2 text-blue-600" /> Send Money
-          </h2>
+    <div className="animate-fade-in-up" style={{ maxWidth: 540, margin: '0 auto' }}>
+      {/* Page Header */}
+      <div className="page-header">
+        <div className="flex-gap-3">
+          <Send style={{ width: 28, height: 28, color: 'var(--accent-blue)' }} />
+          <h1 className="page-title">Send Money</h1>
         </div>
-        <div className="p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <p className="page-subtitle">Transfer funds instantly to any PayFlow user.</p>
+      </div>
+
+      {/* Transfer Card */}
+      <div className="card">
+        <div className="card-body">
+          <form onSubmit={handleSubmit}>
             {error && (
-              <div className="bg-red-50 border-l-4 border-red-500 p-4">
-                <div className="flex">
-                  <div className="flex-shrink-0">
-                    <AlertCircle className="h-5 w-5 text-red-400" />
-                  </div>
-                  <div className="ml-3">
-                    <p className="text-sm text-red-700">{error}</p>
-                  </div>
-                </div>
+              <div className="alert alert-error mb-6">
+                <AlertCircle />
+                <span>{error}</span>
               </div>
             )}
 
@@ -83,37 +93,46 @@ const Transfer: React.FC = () => {
               required
             />
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Amount (USD)
-              </label>
-              <div className="relative rounded-md shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 sm:text-sm">$</span>
-                </div>
-                <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
-                  className="focus:ring-blue-500 focus:border-blue-500 block w-full pl-7 pr-12 sm:text-sm border-gray-300 rounded-md py-2 border"
-                  placeholder="0.00"
-                  value={amount}
-                  onChange={(e) => setAmount(e.target.value)}
-                  required
-                />
-                <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                  <span className="text-gray-500 sm:text-sm">USD</span>
+            {/* Amount Input */}
+            <div className="input-group">
+              <label className="input-label">Amount (INR)</label>
+              <div style={{
+                background: 'rgba(255,255,255,0.03)',
+                border: '1px solid var(--glass-border)',
+                borderRadius: 'var(--radius-lg)',
+                padding: 'var(--space-4)',
+                textAlign: 'center',
+                transition: 'all var(--duration-normal) var(--ease-out)'
+              }}>
+                <div style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', marginBottom: 'var(--space-2)' }}>INR</div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                  <span style={{ fontSize: 'var(--text-3xl)', fontWeight: 300, color: 'var(--text-tertiary)', marginRight: 4 }}>₹</span>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0.01"
+                    className="transfer-amount-input"
+                    placeholder="0.00"
+                    value={amount}
+                    onChange={(e) => setAmount(e.target.value)}
+                    required
+                  />
                 </div>
               </div>
             </div>
 
-            <Button type="submit" variant="primary" className="w-full" isLoading={loading}>
-              Transfer Funds
-            </Button>
+            <div className="mt-6">
+              <Button type="submit" variant="primary" fullWidth isLoading={loading} size="lg">
+                <Send style={{ width: 18, height: 18 }} />
+                Transfer Funds
+              </Button>
+            </div>
           </form>
         </div>
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 text-sm text-slate-500">
-          Transfers are secure and happen instantly. Double-check the username before sending.
+        <div className="card-footer">
+          <p style={{ fontSize: 'var(--text-xs)', color: 'var(--text-tertiary)', textAlign: 'center' }}>
+            Transfers are secure and instant. Double-check the username before sending.
+          </p>
         </div>
       </div>
     </div>

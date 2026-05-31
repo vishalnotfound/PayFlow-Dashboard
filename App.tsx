@@ -7,6 +7,7 @@ import Register from './pages/Register';
 import Dashboard from './pages/Dashboard';
 import Transfer from './pages/Transfer';
 import History from './pages/History';
+import { Wallet } from 'lucide-react';
 
 interface RouteProps {
   children: React.ReactNode;
@@ -14,9 +15,22 @@ interface RouteProps {
 
 const ProtectedRoute: React.FC<RouteProps> = ({ children }) => {
   const { token, loading } = useAuth();
-  
-  if (loading) return <div className="min-h-screen flex items-center justify-center bg-slate-50">Loading...</div>;
-  
+
+  if (loading) {
+    return (
+      <div className="loading-screen">
+        <div className="loading-logo">
+          <Wallet />
+        </div>
+        <div className="loading-dots">
+          <div className="loading-dot" />
+          <div className="loading-dot" />
+          <div className="loading-dot" />
+        </div>
+      </div>
+    );
+  }
+
   if (!token) {
     return <Navigate to="/login" replace />;
   }
@@ -39,13 +53,13 @@ const App: React.FC = () => {
         <Routes>
           <Route path="/login" element={<PublicRoute><Login /></PublicRoute>} />
           <Route path="/register" element={<PublicRoute><Register /></PublicRoute>} />
-          
+
           <Route path="/" element={<ProtectedRoute><Layout /></ProtectedRoute>}>
             <Route index element={<Dashboard />} />
             <Route path="transfer" element={<Transfer />} />
             <Route path="history" element={<History />} />
           </Route>
-          
+
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </HashRouter>

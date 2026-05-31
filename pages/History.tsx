@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 import { mockBackend } from '../services/mockBackend';
 import { Transaction } from '../types';
-import { ArrowDownLeft, ArrowUpRight, Search } from 'lucide-react';
+import { ArrowDownLeft, ArrowUpRight, Search, Inbox } from 'lucide-react';
 import { format } from 'date-fns';
 
 const History: React.FC = () => {
@@ -26,69 +26,83 @@ const History: React.FC = () => {
     loadData();
   }, [token]);
 
-  const filteredTransactions = transactions.filter(t => 
-    t.sender_username.toLowerCase().includes(filter.toLowerCase()) || 
+  const filteredTransactions = transactions.filter(t =>
+    t.sender_username.toLowerCase().includes(filter.toLowerCase()) ||
     t.receiver_username.toLowerCase().includes(filter.toLowerCase())
   );
 
   return (
-    <div className="px-4 sm:px-0">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6">
-        <h1 className="text-2xl font-bold text-slate-900 mb-4 sm:mb-0">Transaction History</h1>
-        <div className="relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-            <Search className="h-5 w-5 text-slate-400" />
+    <div>
+      {/* Header */}
+      <div className="animate-fade-in-up" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-5)', marginBottom: 'var(--space-8)' }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 'var(--space-4)' }}>
+          <div>
+            <h1 className="page-title">Transaction History</h1>
+            <p className="page-subtitle" style={{ marginTop: 'var(--space-1)' }}>
+              {transactions.length > 0 ? `${transactions.length} transaction${transactions.length !== 1 ? 's' : ''}` : 'No transactions yet'}
+            </p>
           </div>
-          <input
-            type="text"
-            className="block w-full pl-10 pr-3 py-2 border border-slate-300 rounded-md leading-5 bg-white placeholder-slate-500 focus:outline-none focus:placeholder-slate-400 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 sm:text-sm"
-            placeholder="Search transactions..."
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-          />
+          <div className="search-bar" style={{ width: 280 }}>
+            <Search />
+            <input
+              type="text"
+              placeholder="Search transactions..."
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+            />
+          </div>
         </div>
       </div>
 
-      <div className="bg-white shadow overflow-hidden rounded-md">
+      {/* Transaction List */}
+      <div className="card animate-fade-in-up delay-2">
         {loading ? (
-          <div className="p-8 text-center text-slate-500">Loading history...</div>
+          <div style={{ padding: 'var(--space-12)', textAlign: 'center' }}>
+            <div className="loading-dots" style={{ justifyContent: 'center' }}>
+              <div className="loading-dot" />
+              <div className="loading-dot" />
+              <div className="loading-dot" />
+            </div>
+            <p style={{ fontSize: 'var(--text-sm)', color: 'var(--text-tertiary)', marginTop: 'var(--space-4)' }}>Loading transactions...</p>
+          </div>
         ) : filteredTransactions.length === 0 ? (
-          <div className="p-12 text-center">
-            <p className="text-slate-500 text-lg">No transactions found.</p>
+          <div className="empty-state">
+            <div className="empty-state-icon">
+              <Inbox />
+            </div>
+            <p className="empty-state-text">
+              {filter ? 'No transactions match your search.' : 'No transactions yet. Send money to get started!'}
+            </p>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-200">
-            {filteredTransactions.map((tx) => (
-              <li key={tx.id} className="hover:bg-slate-50 transition-colors">
-                <div className="px-4 py-4 sm:px-6">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center">
-                      <div className={`flex-shrink-0 h-10 w-10 rounded-full flex items-center justify-center ${tx.type === 'credit' ? 'bg-green-100' : 'bg-red-100'}`}>
-                        {tx.type === 'credit' ? (
-                          <ArrowDownLeft className="h-5 w-5 text-green-600" />
-                        ) : (
-                          <ArrowUpRight className="h-5 w-5 text-red-600" />
-                        )}
-                      </div>
-                      <div className="ml-4">
-                        <p className="text-sm font-medium text-blue-600 truncate">
-                          {tx.type === 'credit' ? `Received from ${tx.sender_username}` : `Sent to ${tx.receiver_username}`}
-                        </p>
-                        <p className="text-sm text-slate-500">
-                          {format(new Date(tx.timestamp), 'MMM d, yyyy • h:mm a')}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="ml-2 flex-shrink-0 flex">
-                      <p className={`px-2 inline-flex text-sm leading-5 font-semibold rounded-full ${tx.type === 'credit' ? 'text-green-800 bg-green-100' : 'text-slate-900'}`}>
-                        {tx.type === 'credit' ? '+' : '-'}${tx.amount.toFixed(2)}
-                      </p>
-                    </div>
+          <div className="tx-list">
+            {filteredTransactions.map((tx, index) => (
+              <div
+                key={tx.id}
+                className="tx-item animate-fade-in-up"
+                style={{ animationDelay: `${Math.min(index * 0.05, 0.4)}s` }}
+              >
+                <div className={`tx-icon ${tx.type === 'credit' ? 'tx-icon-credit' : 'tx-icon-debit'}`}>
+                  {tx.type === 'credit' ? (
+                    <ArrowDownLeft />
+                  ) : (
+                    <ArrowUpRight />
+                  )}
+                </div>
+                <div className="tx-details">
+                  <div className="tx-title">
+                    {tx.type === 'credit' ? `Received from ${tx.sender_username}` : `Sent to ${tx.receiver_username}`}
+                  </div>
+                  <div className="tx-date">
+                    {format(new Date(tx.timestamp), 'MMM d, yyyy • h:mm a')}
                   </div>
                 </div>
-              </li>
+                <div className={`tx-amount ${tx.type === 'credit' ? 'tx-amount-credit' : 'tx-amount-debit'}`}>
+                  {tx.type === 'credit' ? '+' : '-'}₹{tx.amount.toFixed(2)}
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         )}
       </div>
     </div>
