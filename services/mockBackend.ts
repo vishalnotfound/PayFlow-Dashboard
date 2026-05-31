@@ -183,29 +183,5 @@ export const mockBackend = {
         };
       })
       .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
-  },
-
-  async addMoney(token: string, amount: number): Promise<number> {
-    await delay(500);
-    const userId = token.replace('jwt-mock-', '');
-    const users = getStorage<DbUser[]>(DB_USERS_KEY, []);
-    const userIndex = users.findIndex(u => u.id === userId);
-
-    if (userIndex === -1) throw new Error("Unauthorized");
-
-    users[userIndex].balance += amount;
-    setStorage(DB_USERS_KEY, users);
-
-    const transactions = getStorage<DbTransaction[]>(DB_TRANSACTIONS_KEY, []);
-    transactions.push({
-      id: generateUUID(),
-      sender_id: 'SYSTEM',
-      receiver_id: userId,
-      amount,
-      timestamp: new Date().toISOString()
-    });
-    setStorage(DB_TRANSACTIONS_KEY, transactions);
-
-    return users[userIndex].balance;
   }
 };
